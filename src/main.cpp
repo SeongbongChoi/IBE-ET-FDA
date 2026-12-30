@@ -56,6 +56,14 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    if (mode != "ibe-et-fda" && mode != "lgz22" && mode != "llh24" && mode != "all")
+    {
+        std::cerr << "Error: -s expects one of ibe-et-fda, lgz22, llh24, all (got \""
+                  << mode << "\").\n\n";
+        print_usage(argv[0]);
+        return 1;
+    }
+
     if (!parse_tester_counts(testers, Ms))
     {
         std::cerr << "Error: -m expects comma-separated positive integers.\n\n";

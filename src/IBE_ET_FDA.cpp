@@ -1,18 +1,18 @@
-#include "IBEET_FDA.h"
+#include "IBE_ET_FDA.h"
 
 namespace IBEET
 {
 
-IBEET_FDA::IBEET_FDA(const std::string &param_str)
+IBE_ET_FDA::IBE_ET_FDA(const std::string &param_str)
 {
     if (pairing_init_set_str(pairing, param_str.c_str()) != 0)
     {
-        std::cerr << "IBEET_FDA: pairing_init_set_str failed\n";
+        std::cerr << "IBE_ET_FDA: pairing_init_set_str failed\n";
         std::exit(EXIT_FAILURE);
     }
     if (mpz_sizeinbase(pairing->r, 2) > 8 * L2)
     {
-        std::cerr << "IBEET_FDA: group order exceeds L2 bytes\n";
+        std::cerr << "IBE_ET_FDA: group order exceeds L2 bytes\n";
         std::exit(EXIT_FAILURE);
     }
 
@@ -25,7 +25,7 @@ IBEET_FDA::IBEET_FDA(const std::string &param_str)
     lenZr = pairing_length_in_bytes_Zr(pairing);
 }
 
-IBEET_FDA::~IBEET_FDA()
+IBE_ET_FDA::~IBE_ET_FDA()
 {
     element_clear(g);
     element_clear(mpk1);
@@ -34,7 +34,7 @@ IBEET_FDA::~IBEET_FDA()
 }
 
 // SHAKE256(tag || ctr || in), |p| + 64 bits reduced mod p; ctr is bumped until nonzero
-void IBEET_FDA::hash_to_Zpstar(uint8_t tag, const uint8_t *in, size_t len, element_t out)
+void IBE_ET_FDA::hash_to_Zpstar(uint8_t tag, const uint8_t *in, size_t len, element_t out)
 {
     const size_t olen = lenZr + 8;
     uint8_t *buf = new uint8_t[2 + len];
@@ -60,7 +60,7 @@ void IBEET_FDA::hash_to_Zpstar(uint8_t tag, const uint8_t *in, size_t len, eleme
 }
 
 // fixed-length big-endian encoding of a Zr element in L2 bytes
-void IBEET_FDA::Zr_to_bytes(uint8_t *out, element_t x)
+void IBE_ET_FDA::Zr_to_bytes(uint8_t *out, element_t x)
 {
     mpz_t z;
     mpz_init(z);
@@ -72,7 +72,7 @@ void IBEET_FDA::Zr_to_bytes(uint8_t *out, element_t x)
 }
 
 // accepts only canonical encodings of values in [1, p-1]
-bool IBEET_FDA::Zpstar_from_bytes(element_t x, const uint8_t *in)
+bool IBE_ET_FDA::Zpstar_from_bytes(element_t x, const uint8_t *in)
 {
     mpz_t z;
     mpz_init(z);
@@ -83,19 +83,19 @@ bool IBEET_FDA::Zpstar_from_bytes(element_t x, const uint8_t *in)
     return ok;
 }
 
-void IBEET_FDA::H1(const std::string &id, element_t out)
+void IBE_ET_FDA::H1(const std::string &id, element_t out)
 {
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash((const uint8_t *)id.data(), id.size(), digest);
+    SHA3_256_hash((const uint8_t *)id.data(), id.size(), digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
 }
 
-void IBEET_FDA::H2(const uint8_t *M, element_t out)
+void IBE_ET_FDA::H2(const uint8_t *M, element_t out)
 {
     hash_to_Zpstar(0x02, M, L1, out);
 }
 
-void IBEET_FDA::H3(element_t t, element_t out)
+void IBE_ET_FDA::H3(element_t t, element_t out)
 {
     uint8_t *buf = new uint8_t[lenGT];
     element_to_bytes(buf, t);
@@ -103,7 +103,7 @@ void IBEET_FDA::H3(element_t t, element_t out)
     delete[] buf;
 }
 
-void IBEET_FDA::H4(element_t t, element_t k,
+void IBE_ET_FDA::H4(element_t t, element_t k,
                    element_t c1, element_t c2, element_t c3, uint8_t *out)
 {
     const size_t len = 1 + lenGT + 2 * lenZr + 2 * lenG1;
@@ -119,7 +119,7 @@ void IBEET_FDA::H4(element_t t, element_t k,
     delete[] buf;
 }
 
-void IBEET_FDA::H5(element_t t, element_t out)
+void IBE_ET_FDA::H5(element_t t, element_t out)
 {
     uint8_t *buf = new uint8_t[lenGT];
     element_to_bytes(buf, t);
@@ -127,7 +127,7 @@ void IBEET_FDA::H5(element_t t, element_t out)
     delete[] buf;
 }
 
-void IBEET_FDA::setup(MasterSecretKey &msk)
+void IBE_ET_FDA::setup(MasterSecretKey &msk)
 {
     element_random(g);
 
@@ -140,7 +140,7 @@ void IBEET_FDA::setup(MasterSecretKey &msk)
     element_pow_zn(mpk2, g, msk.s2);
 }
 
-void IBEET_FDA::extract(const std::string &id,
+void IBE_ET_FDA::extract(const std::string &id,
                         MasterSecretKey &msk,
                         DecryptionKey &dk)
 {
@@ -156,7 +156,7 @@ void IBEET_FDA::extract(const std::string &id,
     element_clear(hID);
 }
 
-void IBEET_FDA::encrypt(const std::string &id,
+void IBE_ET_FDA::encrypt(const std::string &id,
                         const uint8_t *M,
                         Ciphertext &C)
 {
@@ -169,7 +169,7 @@ void IBEET_FDA::encrypt(const std::string &id,
     element_clear(r1); element_clear(r2);
 }
 
-void IBEET_FDA::encrypt(const std::string &id,
+void IBE_ET_FDA::encrypt(const std::string &id,
                         const uint8_t *M,
                         element_t r1, element_t r2,
                         Ciphertext &C)
@@ -223,7 +223,7 @@ void IBEET_FDA::encrypt(const std::string &id,
     element_clear(h3val);
 }
 
-bool IBEET_FDA::decrypt(DecryptionKey &dk,
+bool IBE_ET_FDA::decrypt(DecryptionKey &dk,
                         Ciphertext &C,
                         uint8_t *M)
 {
@@ -286,13 +286,13 @@ bool IBEET_FDA::decrypt(DecryptionKey &dk,
 
 // ── Type-1 ──────────────────────────────────────────────────────────────────
 
-void IBEET_FDA::auth1(DecryptionKey &dk, Trapdoor1 &td)
+void IBE_ET_FDA::auth1(DecryptionKey &dk, Trapdoor1 &td)
 {
     element_init_G1(td.td1, pairing);
     element_set(td.td1, dk.dk1);
 }
 
-bool IBEET_FDA::test1(Ciphertext &Ci, Trapdoor1 &tdi,
+bool IBE_ET_FDA::test1(Ciphertext &Ci, Trapdoor1 &tdi,
                       Ciphertext &Cj, Trapdoor1 &tdj)
 {
     element_t ei, ej;
@@ -326,7 +326,7 @@ bool IBEET_FDA::test1(Ciphertext &Ci, Trapdoor1 &tdi,
 
 // ── Type-2 ──────────────────────────────────────────────────────────────────
 
-void IBEET_FDA::auth2(DecryptionKey &dk, Ciphertext &C, Trapdoor2 &td)
+void IBE_ET_FDA::auth2(DecryptionKey &dk, Ciphertext &C, Trapdoor2 &td)
 {
     element_t e;
     element_init_GT(e, pairing);
@@ -338,7 +338,7 @@ void IBEET_FDA::auth2(DecryptionKey &dk, Ciphertext &C, Trapdoor2 &td)
     element_clear(e);
 }
 
-bool IBEET_FDA::test2(Ciphertext &Ci, Trapdoor2 &tdi,
+bool IBE_ET_FDA::test2(Ciphertext &Ci, Trapdoor2 &tdi,
                       Ciphertext &Cj, Trapdoor2 &tdj)
 {
     element_t vi, vj;
@@ -362,7 +362,7 @@ bool IBEET_FDA::test2(Ciphertext &Ci, Trapdoor2 &tdi,
 
 // ── Type-3 ──────────────────────────────────────────────────────────────────
 
-void IBEET_FDA::auth3i(DecryptionKey &dk, Ciphertext &C, Trapdoor3i &td)
+void IBE_ET_FDA::auth3i(DecryptionKey &dk, Ciphertext &C, Trapdoor3i &td)
 {
     element_t e;
     element_init_GT(e, pairing);
@@ -374,13 +374,13 @@ void IBEET_FDA::auth3i(DecryptionKey &dk, Ciphertext &C, Trapdoor3i &td)
     element_clear(e);
 }
 
-void IBEET_FDA::auth3j(DecryptionKey &dk, Trapdoor3j &td)
+void IBE_ET_FDA::auth3j(DecryptionKey &dk, Trapdoor3j &td)
 {
     element_init_G1(td.td3, pairing);
     element_set(td.td3, dk.dk1);
 }
 
-bool IBEET_FDA::test3(Ciphertext &Ci, Trapdoor3i &tdi,
+bool IBE_ET_FDA::test3(Ciphertext &Ci, Trapdoor3i &tdi,
                       Ciphertext &Cj, Trapdoor3j &tdj)
 {
     element_t vi, vj;
@@ -414,7 +414,7 @@ bool IBEET_FDA::test3(Ciphertext &Ci, Trapdoor3i &tdi,
 
 // ── Type-4 ──────────────────────────────────────────────────────────────────
 
-void IBEET_FDA::auth4(DecryptionKey &dk, Ciphertext &Ci, Ciphertext &Cj,
+void IBE_ET_FDA::auth4(DecryptionKey &dk, Ciphertext &Ci, Ciphertext &Cj,
                       element_t gamma, Trapdoor4 &td)
 {
     element_t e;
@@ -435,7 +435,7 @@ void IBEET_FDA::auth4(DecryptionKey &dk, Ciphertext &Ci, Ciphertext &Cj,
     element_clear(h3e);
 }
 
-bool IBEET_FDA::test4(Ciphertext &Ci, Trapdoor4 &tdi,
+bool IBE_ET_FDA::test4(Ciphertext &Ci, Trapdoor4 &tdi,
                       Ciphertext &Cj, Trapdoor4 &tdj)
 {
     element_t vi, vj;
@@ -459,7 +459,7 @@ bool IBEET_FDA::test4(Ciphertext &Ci, Trapdoor4 &tdi,
 
 // ── FDA ─────────────────────────────────────────────────────────────────────
 
-void IBEET_FDA::authFDA(Ciphertext &C,
+void IBE_ET_FDA::authFDA(Ciphertext &C,
                         DecryptionKey &dk,
                         const std::vector<std::string> &testerIds,
                         TrapdoorFDA &td)
@@ -538,7 +538,7 @@ void IBEET_FDA::authFDA(Ciphertext &C,
     element_clear(ti);
 }
 
-void IBEET_FDA::recoverFDA(TrapdoorFDA &td, DecryptionKey &dkt, element_t v)
+void IBE_ET_FDA::recoverFDA(TrapdoorFDA &td, DecryptionKey &dkt, element_t v)
 {
     element_t w;
     element_init_GT(w, pairing);
@@ -558,7 +558,7 @@ void IBEET_FDA::recoverFDA(TrapdoorFDA &td, DecryptionKey &dkt, element_t v)
     element_clear(h5w);
 }
 
-bool IBEET_FDA::testFDA(Ciphertext &Ci, TrapdoorFDA &tdi,
+bool IBE_ET_FDA::testFDA(Ciphertext &Ci, TrapdoorFDA &tdi,
                         Ciphertext &Cj, TrapdoorFDA &tdj,
                         DecryptionKey &dkt)
 {

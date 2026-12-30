@@ -10,12 +10,13 @@
 static void print_usage(const char *prog)
 {
     std::cerr << "Usage: " << prog
-              << " -p <param_file> [-n iterations] [-m testers] [-s ibeet|lgz22|llh24|all]\n"
+              << " -p <param_file> [-n iterations] [-m testers] [-s ibe-et-fda|lgz22|llh24|all]\n"
               << "  -p  PBC pairing parameter file     (required)\n"
               << "  -n  number of benchmark iterations (default: 10)\n"
               << "  -m  tester counts, comma-separated (default: 1, e.g. 1,5,10,50,100)\n"
-              << "      IBEET-FDA sweeps every value; LGZ22 uses the largest\n"
-              << "  -s  scheme to run                  (default: all)\n";
+              << "      IBE-ET-FDA sweeps every value; LGZ22 uses the largest\n"
+              << "  -s  scheme to run                  (default: all)\n"
+              << "      ibe-et-fda: proposed scheme (IBE-ET-FDA); lgz22, llh24: compared schemes\n";
 }
 
 static bool parse_tester_counts(const std::string &s, std::vector<size_t> &out)
@@ -79,7 +80,7 @@ int main(int argc, char *argv[])
     oss << ifs.rdbuf();
     const std::string param_str = oss.str();
 
-    if (mode == "ibeet" || mode == "all") run_ibeet(N, Ms, param_str);
+    if (mode == "ibe-et-fda" || mode == "all") run_ibe_et_fda(N, Ms, param_str);
     if (mode == "lgz22" || mode == "all")
         run_lgz22(N, (int)*std::max_element(Ms.begin(), Ms.end()), param_str);
     if (mode == "llh24" || mode == "all") run_llh24(N, param_str);

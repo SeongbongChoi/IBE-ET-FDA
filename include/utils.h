@@ -14,7 +14,7 @@
 #include <openssl/sha.h>
 
 
-inline void SHA256_hash(const uint8_t *src, size_t slen, uint8_t *dest)
+inline void SHA3_256_hash(const uint8_t *src, size_t slen, uint8_t *dest)
 {
     const EVP_MD *md = EVP_sha3_256();
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
@@ -23,13 +23,13 @@ inline void SHA256_hash(const uint8_t *src, size_t slen, uint8_t *dest)
              || EVP_DigestUpdate(ctx, src, slen) != 1
              || EVP_DigestFinal_ex(ctx, dest, &dlen) != 1)
     {
-        std::cerr << "SHA256_hash failed" << std::endl;
+        std::cerr << "SHA3_256_hash failed" << std::endl;
         std::exit(EXIT_FAILURE);
     }
     EVP_MD_CTX_free(ctx);
 }
 
-inline void SHA512_hash(const uint8_t *src, size_t slen, uint8_t *dest)
+inline void SHA3_512_hash(const uint8_t *src, size_t slen, uint8_t *dest)
 {
     const EVP_MD *md = EVP_sha3_512();
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
@@ -38,7 +38,7 @@ inline void SHA512_hash(const uint8_t *src, size_t slen, uint8_t *dest)
              || EVP_DigestUpdate(ctx, src, slen) != 1
              || EVP_DigestFinal_ex(ctx, dest, &dlen) != 1)
     {
-        std::cerr << "SHA512_hash failed" << std::endl;
+        std::cerr << "SHA3_512_hash failed" << std::endl;
         std::exit(EXIT_FAILURE);
     }
     EVP_MD_CTX_free(ctx);

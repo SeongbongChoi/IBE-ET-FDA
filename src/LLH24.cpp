@@ -31,7 +31,7 @@ LLH24Scheme::~LLH24Scheme()
 void LLH24Scheme::H1(const std::string &id, element_t out)
 {
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash((const uint8_t *)id.data(), id.size(), digest);
+    SHA3_256_hash((const uint8_t *)id.data(), id.size(), digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
 }
 
@@ -41,7 +41,7 @@ void LLH24Scheme::H2(element_t eVal, element_t c1, element_t out)
     element_to_bytes(buf,          eVal);
     element_to_bytes(buf + lenGT,  c1);
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash(buf, lenGT + lenG1, digest);
+    SHA3_256_hash(buf, lenGT + lenG1, digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
     delete[] buf;
 }
@@ -54,7 +54,7 @@ void LLH24Scheme::H3(element_t eVal, element_t c1, element_t c2, element_t c3, u
     element_to_bytes(buf + lenGT + lenG1,    c2);
     element_to_bytes(buf + lenGT + 2*lenG1,  c3);
     uint8_t digest[SHA512_DIGEST_LENGTH];
-    SHA512_hash(buf, lenGT + 3 * lenG1, digest);
+    SHA3_512_hash(buf, lenGT + 3 * lenG1, digest);
     memcpy(out, digest, C4_BYTES);
     delete[] buf;
 }
@@ -62,7 +62,7 @@ void LLH24Scheme::H3(element_t eVal, element_t c1, element_t c2, element_t c3, u
 void LLH24Scheme::H4(const uint8_t *M, element_t out)
 {
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash(M, MSG_BYTES, digest);
+    SHA3_256_hash(M, MSG_BYTES, digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
 }
 
@@ -71,7 +71,7 @@ void LLH24Scheme::H5(element_t eVal, element_t out)
     uint8_t *buf = new uint8_t[lenGT];
     element_to_bytes(buf, eVal);
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash(buf, lenGT, digest);
+    SHA3_256_hash(buf, lenGT, digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
     delete[] buf;
 }

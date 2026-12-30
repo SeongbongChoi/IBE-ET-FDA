@@ -68,7 +68,7 @@ namespace IBEET
         size_t n;
     };
 
-    class IBEET_FDA
+    class IBE_ET_FDA
     {
     public:
         pairing_t pairing;
@@ -78,8 +78,8 @@ namespace IBEET
 
         int lenG1, lenGT, lenZr;
 
-        IBEET_FDA(const std::string &param_str);
-        ~IBEET_FDA();
+        IBE_ET_FDA(const std::string &param_str);
+        ~IBE_ET_FDA();
 
         void setup(MasterSecretKey &msk);
 

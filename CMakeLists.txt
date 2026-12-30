@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(PKEET-FDA)
+project(IBE-ET-FDA)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
@@ -19,11 +19,11 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 
 # --- Executable ---
 add_executable(frontend
-    src/IBEET_FDA.cpp
+    src/IBE_ET_FDA.cpp
     src/LGZ22.cpp
     src/LLH24.cpp
     src/main.cpp
-    src/run_ibeet.cpp
+    src/run_ibe_et_fda.cpp
     src/run_lgz22.cpp
     src/run_llh24.cpp
 )

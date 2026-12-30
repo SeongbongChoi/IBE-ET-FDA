@@ -26,21 +26,21 @@ LGZ22Scheme::~LGZ22Scheme()
 void LGZ22Scheme::H1(const uint8_t *in, size_t inlen, uint8_t *out)
 {
     uint8_t digest[SHA512_DIGEST_LENGTH];
-    SHA512_hash(in, inlen, digest);
+    SHA3_512_hash(in, inlen, digest);
     memcpy(out, digest, MSG_BYTES + lenZr);
 }
 
 void LGZ22Scheme::H2(const uint8_t *in, size_t inlen, element_t out)
 {
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash(in, inlen, digest);
+    SHA3_256_hash(in, inlen, digest);
     element_from_hash(out, digest, SHA256_DIGEST_LENGTH);
 }
 
 void LGZ22Scheme::H3(const uint8_t *in, size_t inlen, uint8_t *out)
 {
     uint8_t digest[SHA256_DIGEST_LENGTH];
-    SHA256_hash(in, inlen, digest);
+    SHA3_256_hash(in, inlen, digest);
     memcpy(out, digest, 32);
 }
 

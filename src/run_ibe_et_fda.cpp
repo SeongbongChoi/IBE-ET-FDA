@@ -1,12 +1,12 @@
 #include <algorithm>
 #include <cstring>
 
-#include "IBEET_FDA.h"
+#include "IBE_ET_FDA.h"
 #include "runners.h"
 
 using namespace std::chrono;
 
-void run_ibeet(int N, const std::vector<size_t> &Ms, const std::string &param_str)
+void run_ibe_et_fda(int N, const std::vector<size_t> &Ms, const std::string &param_str)
 {
     using namespace IBEET;
 
@@ -20,9 +20,9 @@ void run_ibeet(int N, const std::vector<size_t> &Ms, const std::string &param_st
         delete[] td.td2;
     };
 
-    std::cout << "\n=== [IBEET-FDA] Correctness Verification ===\n";
+    std::cout << "\n=== [IBE-ET-FDA] Correctness Verification ===\n";
 
-    IBEET_FDA scheme(param_str);
+    IBE_ET_FDA scheme(param_str);
     MasterSecretKey msk;
     scheme.setup(msk);
 
@@ -166,7 +166,7 @@ void run_ibeet(int N, const std::vector<size_t> &Ms, const std::string &param_st
     }
 
     // ---- Benchmark ----
-    std::cout << "\n=== [IBEET-FDA] Benchmark: N=" << N << " ===\n";
+    std::cout << "\n=== [IBE-ET-FDA] Benchmark: N=" << N << " ===\n";
 
     std::vector<double> t_setup, t_extract, t_encrypt, t_decrypt;
     std::vector<double> t_auth1, t_test1;
@@ -175,7 +175,7 @@ void run_ibeet(int N, const std::vector<size_t> &Ms, const std::string &param_st
     std::vector<double> t_auth4, t_test4;
 
     {
-        IBEET_FDA sink(param_str);
+        IBE_ET_FDA sink(param_str);
         for (int i = 0; i < N; i++) {
             MasterSecretKey tmp;
             auto t0 = steady_clock::now();

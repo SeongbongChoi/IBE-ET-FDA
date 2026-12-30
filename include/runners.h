@@ -15,6 +15,6 @@ inline double elapsed_ms(std::chrono::steady_clock::time_point t0)
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
-void run_ibeet(int N, const std::vector<size_t> &Ms, const std::string &param_str);
+void run_ibe_et_fda(int N, const std::vector<size_t> &Ms, const std::string &param_str);
 void run_lgz22(int N, int M, const std::string &param_str);
 void run_llh24(int N, const std::string &param_str);

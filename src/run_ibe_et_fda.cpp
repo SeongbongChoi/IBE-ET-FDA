@@ -165,6 +165,90 @@ void run_ibe_et_fda(int N, const std::vector<size_t> &Ms, const std::string &par
         element_clear(gamma);
     }
 
+    // ---- Malformed ciphertexts ----
+    {
+        int malformed_fail = 0;
+        auto check_all = [&](bool ok, const std::string &label) {
+            if (ok) { print_pass(label.c_str()); return; }
+            std::cout << std::flush;
+            std::cerr << "  [FAIL] " << label << "\n";
+            malformed_fail++;
+        };
+
+        auto copyCT = [](Ciphertext &dst, Ciphertext &src) {
+            element_init_same_as(dst.C1, src.C1); element_set(dst.C1, src.C1);
+            element_init_same_as(dst.C2, src.C2); element_set(dst.C2, src.C2);
+            element_init_same_as(dst.C3, src.C3); element_set(dst.C3, src.C3);
+            memcpy(dst.C4, src.C4, L4);
+        };
+
+        Ciphertext Hi, Hj;
+        scheme.encrypt(id_alice, msg_orig, Hi);
+        scheme.encrypt(id_alice, msg_orig, Hj);
+
+        auto run_case = [&](const std::string &tag,
+                            bool i_C1_one, bool i_C3_zero,
+                            bool j_C1_one, bool j_C3_zero)
+        {
+            Ciphertext Ci, Cj;
+            copyCT(Ci, Hi);
+            copyCT(Cj, Hj);
+            if (i_C1_one)  element_set1(Ci.C1);
+            if (i_C3_zero) element_set0(Ci.C3);
+            if (j_C1_one)  element_set1(Cj.C1);
+            if (j_C3_zero) element_set0(Cj.C3);
+
+            uint8_t msg_dec[L1] = {};
+            check_all(!scheme.decrypt(dk_alice, Ci, msg_dec), tag + ": Decrypt(Ci) -> false");
+
+            Trapdoor1 t1i, t1j;
+            scheme.auth1(dk_alice, t1i);
+            scheme.auth1(dk_alice, t1j);
+            check_all(!scheme.test1(Ci, t1i, Cj, t1j), tag + ": Type-1 -> false");
+
+            Trapdoor2 t2i, t2j;
+            scheme.auth2(dk_alice, Ci, t2i);
+            scheme.auth2(dk_alice, Cj, t2j);
+            check_all(!scheme.test2(Ci, t2i, Cj, t2j), tag + ": Type-2 -> false");
+
+            Trapdoor3i t3i;
+            Trapdoor3j t3j;
+            scheme.auth3i(dk_alice, Ci, t3i);
+            scheme.auth3j(dk_alice,     t3j);
+            check_all(!scheme.test3(Ci, t3i, Cj, t3j), tag + ": Type-3 -> false");
+
+            element_t gamma;
+            element_init_Zr(gamma, scheme.pairing);
+            random_Zpstar(gamma);
+            Trapdoor4 t4i, t4j;
+            scheme.auth4(dk_alice, Ci, Cj, gamma, t4i);
+            scheme.auth4(dk_alice, Cj, Ci, gamma, t4j);
+            check_all(!scheme.test4(Ci, t4i, Cj, t4j), tag + ": Type-4 -> false");
+
+            TrapdoorFDA tfi, tfj;
+            scheme.authFDA(Ci, dk_alice, tester_ids, tfi);
+            scheme.authFDA(Cj, dk_alice, tester_ids, tfj);
+            check_all(!scheme.testFDA(Ci, tfi, Cj, tfj, dk_testers[0]),
+                      tag + ": FDA (designated tester) -> false");
+
+            element_clear(t1i.td1); element_clear(t1j.td1);
+            element_clear(t2i.td2); element_clear(t2j.td2);
+            element_clear(t3i.td3); element_clear(t3j.td3);
+            element_clear(t4i.TD1); element_clear(t4i.TD2);
+            element_clear(t4j.TD1); element_clear(t4j.TD2);
+            element_clear(gamma);
+            clrFDA(tfi); clrFDA(tfj);
+            clrCT(Ci); clrCT(Cj);
+        };
+
+        run_case("Malformed M1 (Ci: CT1=1, CT3=0; Cj honest)", true, true, false, false);
+        run_case("Malformed M2 (both CT1=1)", true, false, true, false);
+        run_case("Malformed M3 (both CT3=0)", false, true, false, true);
+
+        clrCT(Hi); clrCT(Hj);
+        if (malformed_fail > 0) std::exit(1);
+    }
+
     // ---- Benchmark ----
     std::cout << "\n=== [IBE-ET-FDA] Benchmark: N=" << N << " ===\n";
 

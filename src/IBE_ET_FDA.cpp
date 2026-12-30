@@ -284,6 +284,11 @@ bool IBE_ET_FDA::decrypt(DecryptionKey &dk,
     return ok;
 }
 
+bool IBE_ET_FDA::wellFormed(Ciphertext &C)
+{
+    return !element_is1(C.C1) && !element_is0(C.C3);
+}
+
 // ── Type-1 ──────────────────────────────────────────────────────────────────
 
 void IBE_ET_FDA::auth1(DecryptionKey &dk, Trapdoor1 &td)
@@ -295,6 +300,8 @@ void IBE_ET_FDA::auth1(DecryptionKey &dk, Trapdoor1 &td)
 bool IBE_ET_FDA::test1(Ciphertext &Ci, Trapdoor1 &tdi,
                       Ciphertext &Cj, Trapdoor1 &tdj)
 {
+    if (!wellFormed(Ci) || !wellFormed(Cj)) return false;
+
     element_t ei, ej;
     element_init_GT(ei, pairing);
     element_init_GT(ej, pairing);
@@ -341,6 +348,8 @@ void IBE_ET_FDA::auth2(DecryptionKey &dk, Ciphertext &C, Trapdoor2 &td)
 bool IBE_ET_FDA::test2(Ciphertext &Ci, Trapdoor2 &tdi,
                       Ciphertext &Cj, Trapdoor2 &tdj)
 {
+    if (!wellFormed(Ci) || !wellFormed(Cj)) return false;
+
     element_t vi, vj;
     element_init_Zr(vi, pairing);
     element_init_Zr(vj, pairing);
@@ -383,6 +392,8 @@ void IBE_ET_FDA::auth3j(DecryptionKey &dk, Trapdoor3j &td)
 bool IBE_ET_FDA::test3(Ciphertext &Ci, Trapdoor3i &tdi,
                       Ciphertext &Cj, Trapdoor3j &tdj)
 {
+    if (!wellFormed(Ci) || !wellFormed(Cj)) return false;
+
     element_t vi, vj;
     element_init_Zr(vi, pairing);
     element_init_Zr(vj, pairing);
@@ -438,6 +449,8 @@ void IBE_ET_FDA::auth4(DecryptionKey &dk, Ciphertext &Ci, Ciphertext &Cj,
 bool IBE_ET_FDA::test4(Ciphertext &Ci, Trapdoor4 &tdi,
                       Ciphertext &Cj, Trapdoor4 &tdj)
 {
+    if (!wellFormed(Ci) || !wellFormed(Cj)) return false;
+
     element_t vi, vj;
     element_init_Zr(vi, pairing);
     element_init_Zr(vj, pairing);
@@ -562,6 +575,8 @@ bool IBE_ET_FDA::testFDA(Ciphertext &Ci, TrapdoorFDA &tdi,
                         Ciphertext &Cj, TrapdoorFDA &tdj,
                         DecryptionKey &dkt)
 {
+    if (!wellFormed(Ci) || !wellFormed(Cj)) return false;
+
     element_t vi, vj;
     element_init_Zr(vi, pairing);
     element_init_Zr(vj, pairing);

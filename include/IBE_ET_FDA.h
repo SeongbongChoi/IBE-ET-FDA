@@ -100,6 +100,9 @@ namespace IBEET
                      Ciphertext &C,
                      uint8_t *M);
 
+        // CT1 != 1_G and CT3 != 0; holds for every ciphertext accepted by decrypt.
+        bool wellFormed(Ciphertext &C);
+
         void auth1(DecryptionKey &dk, Trapdoor1 &td);
         bool test1(Ciphertext &Ci, Trapdoor1 &tdi,
                    Ciphertext &Cj, Trapdoor1 &tdj);
